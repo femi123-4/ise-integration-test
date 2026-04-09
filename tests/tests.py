@@ -21,16 +21,90 @@ def test_button_increments_counter():
     assert at.session_state.count == 2
 
 def test_button_decrements_counter():
-    # TODO test that the decrement button works
-    pass
+    """Test that the counter decrement when the button is clicked."""
+    at = AppTest.from_file("app.py").run()
+
+    # Initialize the session state.
+    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
+    at.session_state.count = 1
+
+    # Click the button
+    at.button(key="decrement").click().run()
+
+    # Assert that the counter has been decremented
+    assert at.session_state.count == 0
+    
 
 def test_button_increments_counter_ten_x():
-    # TODO test that the increment button works in ten_x mode
-    pass
+    """Test that the counter increments by 10 when the button is clicked."""
+    at = AppTest.from_file("app.py").run()
+
+    at.checkbox(key="ten_x").check().run()
+
+    # Initialize the session state.
+    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
+    at.session_state.count = 1
+
+    # Click the button
+    at.button(key="increment").click().run()
+
+    # Assert that the counter has been incremented by 10
+    assert at.session_state.count == 11
 
 def test_button_decrements_counter_ten_x():
-    # TODO test that the decrement button works in ten_x mode
-    pass
+    """Test that the counter decrement by 10 when the button is clicked."""
+    at = AppTest.from_file("app.py").run()
+
+    at.checkbox(key="ten_x").check().run()
+
+    # Initialize the session state.
+    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
+    at.session_state.count = 10
+
+    # Click the button
+    at.button(key="decrement").click().run()
+
+    # Assert that the counter has been decremented by 10
+    assert at.session_state.count == 0
+    
+
+def test_button_decrements_counter_num_less_than_ten_ten_tx():
+    """Test that the counter decrement by 10 when the button is clicked."""
+    at = AppTest.from_file("app.py").run()
+
+    at.checkbox(key="ten_x").check().run()
+
+    # Initialize the session state.
+    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
+    at.session_state.count = 5
+
+    # Click the button
+    at.button(key="decrement").click().run()
+
+    # Assert that the counter has been decremented by 10
+    assert at.session_state.count == 0
+    
+def test_toggle_does_not_reset_count():
+    """Verify that changing the mode doesn't wipe the current count."""
+    at = AppTest.from_file("app.py").run()
+    
+    at.session_state.count = 42
+    at.run() # Simulate a refresh
+    
+    at.checkbox(key="ten_x").check().run()
+    
+    assert at.session_state.count == 42
+
+def test_button_labels_change_with_mode():
+    """Verify button text updates when 10x mode is toggled."""
+    at = AppTest.from_file("app.py").run()
+    
+    # Default mode (1x)
+    assert at.button(key="increment").label == "plus 1"
+    
+    # Toggle 10x mode
+    at.checkbox(key="ten_x").check().run()
+    assert at.button(key="increment").label == "plus 10"
 
 def test_output_text_correct():
     """Test that the text shows the correct value."""
